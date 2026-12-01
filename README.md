@@ -58,9 +58,9 @@ Esports Tournament Platform is built as a multi-layer distributed system:
 - **Load Balancer Layer** → Intelligent traffic distribution across backend instances
 - **Backend Layer** → Node.js/Express API with layered architecture
 - **Data Layer** → MySQL database with optional local replication support
-- **Infrastructure Layer** → Docker + cloud deployment (Render, Aiven, Vercel)
+- **Infrastructure Layer** → Docker + cloud deployment (Render, TiDB Cloud, Vercel)
 > [!NOTE]
-> Local development includes a MySQL master–slave replication setup for experimentation and learning purposes. Production deployment currently uses a single managed MySQL instance hosted on Aiven.
+> Local development includes a MySQL master–slave replication setup for experimentation and learning purposes. Production deployment currently uses a single managed, MySQL-compatible TiDB Cloud instance.
 
 ## Tech Stack
 
@@ -80,8 +80,8 @@ Esports Tournament Platform is built as a multi-layer distributed system:
 
 ### Database
 
-- MySQL
-- Aiven
+- MySQL (local development)
+- TiDB Cloud (production)
 
 ### Infrastructure
 
@@ -288,7 +288,7 @@ Production deployment consists of:
 - Render (Load Balancer)
 - Render (Server Instance #1)
 - Render (Server Instance #2)
-- Aiven MySQL Database
+- TiDB Cloud Database (MySQL-compatible)
 
 Traffic distribution is handled using a Weighted Round Robin balancing strategy.
 
@@ -304,7 +304,7 @@ Traffic distribution is handled using a Weighted Round Robin balancing strategy.
  │ Render       │ Render       │
  └──────────────┴──────────────┘
                 ↓
-          Aiven MySQL
+          TiDB Cloud
 ```
 
 ## Getting Started
