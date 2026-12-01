@@ -45,11 +45,11 @@ export class AuthController {
   }
 
   private async register(req: Request, res: Response): Promise<void> {
-    const { username, email, password, fullName, profilePicture , role } = req.body as { username?: string; email?: string; password?: string; fullName?: string; profilePicture?: string ;role?: string };
+    const { username, email, password, fullName, profilePicture } = req.body as { username?: string; email?: string; password?: string; fullName?: string; profilePicture?: string };
     const v: ValidationResult = validateRegister(username ?? "", email ?? "", password ?? "");
     if (!v.valid) { res.status(400).json({ success: false, message: v.message }); return; }
 
-    const result = await this.authService.register(username!, email!, fullName! ,role ?? "player", password!, profilePicture ?? "");
+    const result = await this.authService.register(username!, email!, fullName!, password!, profilePicture ?? "");
     if(!result.isSuccess) {handleResult(result,res); return;}
 
     const token = jwt.sign(

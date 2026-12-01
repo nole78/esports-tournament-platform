@@ -9,8 +9,8 @@ export const authApi: IAuthAPIService = {
     return axios.post<AuthResponse>(`${BASE}/login`, { username, password })
       .then(r => r.data).catch(e => apiError<string>(e, "Login failed"));
   },
-  async register(username, email, password, fullName, profilePicture, role) {
-    return axios.post<AuthResponse>(`${BASE}/register`, { username, email, password, fullName, profilePicture, role })
+  async register(username, email, password, fullName, profilePicture) {
+    return axios.post<AuthResponse>(`${BASE}/register`, { username, email, password, fullName, profilePicture })
       .then(r => r.data).catch(e => apiError<string>(e, "Registration failed"));
   },
   async logout(id) {
