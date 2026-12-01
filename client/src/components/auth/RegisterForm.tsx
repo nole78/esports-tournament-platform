@@ -16,7 +16,7 @@ export function RegisterForm({ authApi }: { authApi: IAuthAPIService }) {
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setError(""); setLoading(true);
-    const res = await authApi.register(form.username, form.email, form.password, form.fullName, picture, "player");
+    const res = await authApi.register(form.username, form.email, form.password, form.fullName, picture);
     setLoading(false);
     if (!res.success || !res.data) { setError(res.message ?? "Registration failed"); return; }
     login(res.data);

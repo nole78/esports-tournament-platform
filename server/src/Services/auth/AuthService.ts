@@ -32,7 +32,7 @@ export class AuthService implements IAuthService {
     return Result.Success(new AuthUserDto(user.id, user.gamerTag, user.role));
   }
 
-  async register(username: string, email: string, fullName: string,role: string, password: string, profilePicture: string): Promise<Result<AuthUserDto>> {
+  async register(username: string, email: string, fullName: string, password: string, profilePicture: string): Promise<Result<AuthUserDto>> {
     const byName = await this.userReadRepo.findByUsername(username);
     if (byName.id !== 0) {
       return Result.Failure("Username taken",ErrorType.Conflict);
@@ -45,9 +45,7 @@ export class AuthService implements IAuthService {
     const hash = await bcrypt.hash(password, this.saltRounds).catch(() => "");
     if (!hash) return Result.Failure("Couldn't register account",ErrorType.Internal);
 
-    const userRole = role === UserRole.ADMIN ? UserRole.ADMIN : UserRole.PLAYER;
-    
-    const created = await this.userWriteRepo.create(new User(0, username, email, fullName, userRole, hash, profilePicture));
+    const created = await this.userWriteRepo.create(new User(0, username, email, fullName, UserRole.PLAYER, hash, profilePicture));
     if (created.id === 0) return Result.Failure("Couldn't register account",ErrorType.Internal);  
 
     return Result.Success(new AuthUserDto(created.id, created.gamerTag, created.role));
