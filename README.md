@@ -50,9 +50,6 @@ https://odp-c2s-tim-01-loadbalancer.onrender.com
 - Render Instance
   https://odp-c2s-tim-01.onrender.com
 
-- Railway Instance
-  https://odpc2stim01-production.up.railway.app
-
 ## System Overview
 
 Esports Tournament Platform is built as a multi-layer distributed system:
@@ -89,7 +86,6 @@ Esports Tournament Platform is built as a multi-layer distributed system:
 ### Infrastructure
 
 - Render
-- Railway
 - Custom Load Balancer
 
 
@@ -292,7 +288,6 @@ Production deployment consists of:
 - Render (Load Balancer)
 - Render (Server Instance #1)
 - Render (Server Instance #2)
-- Railway (Server Instance #3)
 - Aiven MySQL Database
 
 Traffic distribution is handled using a Weighted Round Robin balancing strategy.
@@ -304,10 +299,10 @@ Traffic distribution is handled using a Weighted Round Robin balancing strategy.
                 ↓
       Load Balancer (Render)
                 ↓
- ┌──────────────┬──────────────┬──────────────┐
- │ Server #1    │ Server #2    │ Server #3    │
- │ Render       │ Render       │ Railway      │
- └──────────────┴──────────────┴──────────────┘
+ ┌──────────────┬──────────────┐
+ │ Server #1    │ Server #2    │
+ │ Render       │ Render       │
+ └──────────────┴──────────────┘
                 ↓
           Aiven MySQL
 ```
@@ -364,7 +359,7 @@ Repository methods were extended to support bulk retrieval operations, reducing 
 
 ### Distributed Deployment
 
-The application was deployed across multiple cloud providers and routed through a custom load balancer with health monitoring.
+Multiple backend instances were deployed on Render and requests were routed through a custom load balancer with health monitoring.
 
 ## Team Development
 
