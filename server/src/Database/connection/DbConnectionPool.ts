@@ -1,14 +1,28 @@
-import mysql, { Pool, PoolConnection } from "mysql2/promise";
+import mysql, { Pool, PoolConnection, SslOptions } from "mysql2/promise";
 import dotenv from "dotenv";
 import { DbNode } from "../../Domain/models/DbNode";
 import { NodeStatus } from "../../Domain/enums/NodeStatus";
-import { HEALTH_CHECK_TIMEOUT, HEALTH_CHECK_INTERVAL_MS } from "../../Domain/constants/Constants";
+import { DB_CONNECT_TIMEOUT, HEALTH_CHECK_TIMEOUT, HEALTH_CHECK_INTERVAL_MS } from "../../Domain/constants/Constants";
 import { ILoggerService } from "../../Domain/services/logger/ILoggerService";
 import { transactionStorage } from "../TransactionContext";
 
 dotenv.config();
 
 const DB_NAME = process.env.DB_NAME ?? "pulse_grid";
+
+// Managed databases (TiDB Cloud) reject connections without TLS, while the local
+// Docker MySQL uses a self-signed certificate, so TLS is turned on through the environment.
+// DB_CERTIFICATE (PEM or base64-encoded PEM) is optional: it is only needed
+// when the CA is not in Node's default trust store.
+const decodeCertificate = (value: string): string =>
+  value.includes("BEGIN CERTIFICATE")
+    ? value.replace(/\\n/g, "\n")
+    : Buffer.from(value, "base64").toString("utf8");
+
+const CA = process.env.DB_CERTIFICATE;
+const ssl: SslOptions | undefined = process.env.DB_SSL === "true"
+  ? { minVersion: "TLSv1.2", verifyIdentity: true, ...(CA ? { ca: decodeCertificate(CA) } : {}) }
+  : undefined;
 
 const masterPool: Pool = mysql.createPool({
   host:     process.env.DB_MASTER_HOST     ?? "localhost",
@@ -18,7 +32,8 @@ const masterPool: Pool = mysql.createPool({
   database: process.env.DB_MASTER_NAME     ?? DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
-  connectTimeout: HEALTH_CHECK_TIMEOUT,
+  connectTimeout: DB_CONNECT_TIMEOUT,
+  ssl,
 });
 
 const slave1Pool: Pool = mysql.createPool({
@@ -29,7 +44,8 @@ const slave1Pool: Pool = mysql.createPool({
   database: process.env.DB_SLAVE1_NAME     ?? DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
-  connectTimeout: HEALTH_CHECK_TIMEOUT,
+  connectTimeout: DB_CONNECT_TIMEOUT,
+  ssl,
 });
 
 const slave2Pool: Pool = mysql.createPool({
@@ -40,7 +56,8 @@ const slave2Pool: Pool = mysql.createPool({
   database: process.env.DB_SLAVE2_NAME     ?? DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
-  connectTimeout: HEALTH_CHECK_TIMEOUT,
+  connectTimeout: DB_CONNECT_TIMEOUT,
+  ssl,
 });
 
 interface NodeInfo { name: string; pool: Pool; node: DbNode; }
@@ -75,7 +92,7 @@ export class DbManager {
       info.node.status = NodeStatus.UNREACHABLE;
       info.node.failedReads++;
       info.node.latency = -1;
-      this.logger.warn("DB", `Node ${info.name} failed health check`);
+      this.logger.error("DB", `Node ${info.name} failed health check`, err);
     } finally {
       if (conn) conn.release();
       info.node.lastCheck = new Date();

@@ -19,7 +19,7 @@ export class ConsoleLoggerService implements ILoggerService {
   }
 
   error(context: string, message: string, err?: unknown): void {
-    const detail = err instanceof Error ? ` — ${err.message}` : err ? ` — ${String(err)}` : "";
+    const detail = err instanceof Error ? ` — ${err.message || (err as NodeJS.ErrnoException).code || err.name}` : err ? ` — ${String(err)}` : "";
     console.error(`${GRAY}${ts()}${RESET} ${RED}[ERROR]${RESET} ${GRAY}[${context}]${RESET} ${message}${detail}`);
   }
 
