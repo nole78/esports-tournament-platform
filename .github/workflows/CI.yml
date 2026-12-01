@@ -67,7 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./server  # All steps in this job run here
+        working-directory: ./loadbalancer  # All steps in this job run here
     strategy:
       matrix:
         node-version: [18.x, 20.x, 22.x]
